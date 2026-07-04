@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Seva Sathi — HKHT Fundraiser Field App</title>
+  <meta name="description" content="HKHT AI for Seva — mobile field companion for fundraisers. Voice-first capture, contacts, tasks, visits, approvals on the move. Prototype (mock data)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/mobile.css?v=1" />
+</head>
+<body>
+  <div id="phone">
+    <div id="app-root">
+      <div class="boot-splash" id="boot-splash">
+        <div class="boot-mark">ॐ</div>
+        <div class="boot-title">Seva Sathi</div>
+        <div class="boot-sub">Connecting to CRM…</div>
+      </div>
+    </div>
+    <div id="sheet-region" aria-hidden="true"></div>
+    <div id="toast-region" aria-live="polite"></div>
+  </div>
+
+  <!-- Core (shared with the desktop app — same data model & store) -->
+  <script src="js/util.js?v=1"></script>
+  <script src="js/seed.js?v=1"></script>
+  <script src="js/api.js?v=1"></script>
+  <script src="js/store.js?v=1"></script>
+  <script src="js/components.js?v=1"></script>
+  <script src="js/router.js?v=1"></script>
+
+  <!-- Mobile screens -->
+  <script src="js/screens/login.js?v=1"></script>
+  <script src="js/screens/home.js?v=1"></script>
+  <script src="js/screens/capture.js?v=1"></script>
+  <script src="js/screens/queue.js?v=1"></script>
+  <script src="js/screens/contacts.js?v=1"></script>
+  <script src="js/screens/contact-detail.js?v=1"></script>
+  <script src="js/screens/tasks.js?v=1"></script>
+  <script src="js/screens/visits.js?v=1"></script>
+  <script src="js/screens/prospects.js?v=1"></script>
+  <script src="js/screens/approvals.js?v=1"></script>
+  <script src="js/screens/escalations.js?v=1"></script>
+  <script src="js/screens/campaigns.js?v=1"></script>
+  <script src="js/screens/dashboard.js?v=1"></script>
+  <script src="js/screens/notifications.js?v=1"></script>
+  <script src="js/screens/journey.js?v=1"></script>
+  <script src="js/screens/more.js?v=1"></script>
+
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>
