@@ -23,7 +23,7 @@
   --nav-h:64px;--head-h:56px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;height:100%}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
 body{font-family:var(--font);font-size:14px;line-height:1.5;color:var(--text);background:#0b1020;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 h1,h2,h3,h4{margin:0;font-family:var(--font-display);line-height:1.2}
 p{margin:0} ul{margin:0;padding:0;list-style:none}
@@ -32,10 +32,11 @@ button{font-family:inherit;font-size:inherit;cursor:pointer;-webkit-tap-highligh
 input,select,textarea{font-family:inherit;font-size:15px;color:var(--text)}
 :focus-visible{outline:2px solid var(--saffron-500);outline-offset:1px}
 
-/* phone frame: fills screen on mobile, framed on desktop */
-#phone{position:relative;margin:0 auto;max-width:430px;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.55)}
-@media(min-width:520px){body{padding:18px 0}#phone{min-height:calc(100dvh - 36px);border-radius:34px;overflow:hidden}}
-#app-root{flex:1;display:flex;flex-direction:column;min-height:0}
+/* phone frame: HARD height — the page never scrolls; .m-body is the only scroller */
+#phone{position:relative;margin:0 auto;max-width:430px;height:100vh;height:100dvh;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.55)}
+@media(min-width:520px){body{padding:18px 0}#phone{height:calc(100vh - 36px);height:calc(100dvh - 36px);border-radius:34px}}
+#app-root{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.app-shell{flex:1;display:flex;flex-direction:column;min-height:0}
 
 /* boot */
 .boot-splash{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;background:linear-gradient(180deg,var(--indigo-900),#161335);z-index:99;color:#fff}
@@ -43,8 +44,8 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--text)}
 .boot-title{font-family:var(--font-display);font-weight:800;font-size:24px}
 .boot-sub{color:#9aa0cf;font-size:13px}
 
-/* header */
-.m-head{position:sticky;top:0;z-index:30;height:var(--head-h);display:flex;align-items:center;gap:10px;padding:0 14px;
+/* header — fixed flex row (no sticky: the frame never scrolls) */
+.m-head{flex-shrink:0;z-index:30;height:var(--head-h);display:flex;align-items:center;gap:10px;padding:0 14px;
   background:linear-gradient(135deg,var(--indigo-900),#241c50);color:#fff}
 .m-head .back{width:36px;height:36px;border-radius:12px;border:none;background:rgba(255,255,255,.1);color:#fff;font-size:17px;display:grid;place-content:center;flex-shrink:0}
 .m-head .ttl{flex:1;min-width:0}
@@ -54,12 +55,13 @@ input,select,textarea{font-family:inherit;font-size:15px;color:var(--text)}
 .m-head .hbtn .dot{position:absolute;top:5px;right:5px;min-width:15px;height:15px;padding:0 3px;border-radius:99px;background:var(--saffron-500);color:#fff;font-size:9px;font-weight:800;display:grid;place-content:center}
 .m-avatar{width:34px;height:34px;border-radius:12px;display:grid;place-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0;border:none}
 
-/* content */
-.m-body{flex:1;overflow-y:auto;padding:14px 14px calc(var(--nav-h) + 26px);-webkit-overflow-scrolling:touch}
+/* content — the ONLY scroller in the app */
+.m-body{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 34px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.m-body::-webkit-scrollbar{display:none}
 .m-body.no-nav{padding-bottom:20px}
 
-/* bottom nav */
-.m-nav{position:sticky;bottom:0;z-index:40;height:var(--nav-h);background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+/* bottom nav — fixed flex row (no sticky) */
+.m-nav{flex-shrink:0;z-index:40;height:var(--nav-h);background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
   border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 92px 1fr 1fr;align-items:stretch}
 .m-nav .ni{border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--n-500);font-size:10.5px;font-weight:600;position:relative}
 .m-nav .ni .ic{font-size:20px;line-height:1}

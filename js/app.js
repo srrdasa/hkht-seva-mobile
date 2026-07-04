@@ -4,6 +4,8 @@
    adds fundraiser-specific state: voice captures + visit plan.
    ============================================================ */
 (function () {
+  if (App.__booted) return; // guard: never boot twice (double listeners = double renders)
+  App.__booted = true;
   var U = App.util, el = U.el, ui = App.ui, store = App.store, router = App.router;
 
   /* ---------- mobile state patch (runs after hydrate) ---------- */
@@ -101,26 +103,35 @@
     }));
   }
 
-  /* ---------- render ---------- */
+  /* ---------- render (atomic: build one shell, swap it in) ---------- */
+  var rendering = false, renderQueued = false;
   function render() {
-    var sess = store.getSession();
-    var root = U.$('#app-root');
-    var splash = U.$('#boot-splash'); if (splash) splash.remove();
+    if (rendering) { renderQueued = true; return; } // reentrancy guard — no interleaved appends
+    rendering = true;
+    try {
+      var sess = store.getSession();
+      var root = U.$('#app-root');
+      var shell;
 
-    if (!sess.authed) { U.clear(root); root.appendChild(App.screens['login'].render()); return; }
+      if (!sess.authed) {
+        shell = el('div.app-shell', {}, App.screens['login'].render());
+      } else {
+        var cur = router.getCurrent() || { screen: 'home', params: {}, query: {} };
+        var screen = App.screens[cur.screen] || App.screens['home'];
+        var content;
+        try { content = screen.render(cur.params, cur.query); }
+        catch (e) { console.error(e); content = el('div.card', {}, [el('b', { text: 'Screen error' }), el('div.t-sm.mut', { text: String(e.message) })]); }
+        var body = el('main.m-body.anim-in', {}, content);
+        shell = el('div.app-shell', {}, [header(cur.screen, cur.params), body, bottomNav(cur.screen)]);
+      }
 
-    var cur = router.getCurrent() || { screen: 'home', params: {}, query: {} };
-    var screen = App.screens[cur.screen] || App.screens['home'];
-    var content;
-    try { content = screen.render(cur.params, cur.query); }
-    catch (e) { console.error(e); content = el('div.card', {}, [el('b', { text: 'Screen error' }), el('div.t-sm.mut', { text: String(e.message) })]); }
-
-    U.clear(root);
-    root.appendChild(header(cur.screen, cur.params));
-    var body = el('main.m-body.anim-in', {}, content);
-    root.appendChild(body);
-    root.appendChild(bottomNav(cur.screen));
-    body.scrollTop = 0;
+      // atomic swap — exactly one screen can ever exist, even under reentrant renders
+      if (root.replaceChildren) root.replaceChildren(shell);
+      else { U.clear(root); root.appendChild(shell); }
+    } finally {
+      rendering = false;
+      if (renderQueued) { renderQueued = false; requestAnimationFrame(render); }
+    }
   }
 
   /* ---------- boot ---------- */
